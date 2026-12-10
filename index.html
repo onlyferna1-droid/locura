@@ -1226,12 +1226,18 @@ function loadFromDaily() {
   const data = all.filter(d => {
     if (!d.date) return false;
     let ds = String(d.date);
-    // Take only the date part, ignore time/timezone
-    const dateOnly = ds.split('T')[0];
-    return dateOnly.substring(0, 7) === month;
+    // Fix timezone shift: if time is 23:00 UTC, the real date is the next day
+    if (ds.includes('T23:00:00')) {
+      const dt = new Date(ds);
+      dt.setDate(dt.getDate() + 1);
+      ds = dt.toISOString().split('T')[0];
+    } else {
+      ds = ds.split('T')[0];
+    }
+    return ds.substring(0, 7) === month;
   });
   if (!data.length) { 
-    alert('Nessuna registrazione per questo mese.\nDate trovate: ' + all.map(d => String(d.date).split('T')[0]).join(', ')); 
+    alert('Nessuna registrazione per questo mese.\nDate trovate: ' + all.map(d => String(d.date)).join(', ')); 
     return; 
   }
   const totRev = data.reduce((s,d) => s + (d.revenue||0), 0);
