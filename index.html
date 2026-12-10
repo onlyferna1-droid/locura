@@ -1233,9 +1233,10 @@ function loadFromDaily() {
     return false;
   });
   if (!data.length) { 
-    alert('Nessuna registrazione per questo mese.\nDate trovate: ' + all.map(d => d.date).join(', ')); 
+    alert('Nessuna registrazione per questo mese.\nDate trovate: ' + all.map(d => JSON.stringify(d.date)).join(', ')); 
     return; 
   }
+  alert(`Trovate ${all.length} registrazioni. Date: ${all.map(d => String(d.date)).join(' | ')}\nGiorni del mese: ${data.length}`);
   const totRev = data.reduce((s,d) => s + (d.revenue||0), 0);
   const totPos = data.reduce((s,d) => s + (d.revPos||0), 0);
   const totCash = data.reduce((s,d) => s + (d.revCashFisc||0), 0);
