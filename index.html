@@ -2,13 +2,1535 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#070d1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Locura">
 <title>Locura</title>
-<style>body{font-family:system-ui;background:#070d1a;color:#f8fafc;padding:40px;text-align:center}</style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #070d1a;
+    --card: #111827;
+    --card-border: #1f2937;
+    --accent: #3b82f6;
+    --accent-glow: rgba(59, 130, 246, 0.25);
+    --good: #10b981;
+    --warn: #f59e0b;
+    --bad: #ef4444;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --pos: #3b82f6;
+    --cash: #10b981;
+    --non: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    padding: 24px 20px;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+  header { margin-bottom: 28px; }
+  h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; }
+  .subtitle { color: var(--muted); font-size: 0.98rem; margin-top: 6px; }
+  .tabs { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+  .tab {
+    padding: 11px 20px;
+    border-radius: 12px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    cursor: pointer;
+    font-size: 0.92rem;
+    font-weight: 600;
+    transition: all 0.18s;
+  }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: white; box-shadow: 0 0 20px var(--accent-glow); }
+  .tab:hover:not(.active) { background: #273549; transform: translateY(-1px); }
+  .section { display: none; }
+  .section.active { display: block; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 22px;
+    border: 1px solid var(--card-border);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+  }
+  h2 { font-size: 1.2rem; margin-bottom: 18px; color: #93c5fd; font-weight: 700; }
+  label { display: block; font-size: 0.78rem; color: var(--muted); margin: 14px 0 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  input, select, textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1px solid #334155;
+    background: #0f172a;
+    color: var(--text);
+    font-size: 0.96rem;
+  }
+  input:focus, select:focus { outline: 2px solid var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-glow); }
+  .metric {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 13px 0;
+    border-bottom: 1px solid #1e293b;
+  }
+  .metric:last-child { border-bottom: none; }
+  .value { font-size: 1.35rem; font-weight: 750; }
+  .good { color: var(--good); }
+  .warn { color: var(--warn); }
+  .bad { color: var(--bad); }
+  .bar-bg { height: 12px; background: #1e293b; border-radius: 8px; margin-top: 8px; overflow: hidden; }
+  .bar { height: 100%; border-radius: 8px; transition: width 0.5s ease; }
+  button {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.92rem;
+    transition: all 0.15s;
+    box-shadow: 0 2px 12px rgba(59,130,246,0.3);
+  }
+  button.secondary { background: #334155; box-shadow: none; }
+  button:hover { opacity: 0.92; transform: translateY(-1px); }
+  .row { display: flex; gap: 14px; }
+  .row > * { flex: 1; }
+  .rec {
+    background: #0f172a;
+    border-left: 4px solid var(--accent);
+    padding: 15px 18px;
+    border-radius: 0 14px 14px 0;
+    margin-top: 14px;
+    font-size: 0.93rem;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 14px; }
+  th, td { text-align: left; padding: 11px 8px; border-bottom: 1px solid #1e293b; }
+  th { color: var(--muted); font-weight: 600; }
+  .note { font-size: 0.78rem; color: var(--muted); margin-top: 18px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .kpi {
+    background: linear-gradient(160deg, #1a2332 0%, #111827 100%);
+    padding: 18px 14px;
+    border-radius: 16px;
+    text-align: center;
+    border: 1px solid #1f2937;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+  .kpi .num { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.03em; }
+  .kpi .lbl { font-size: 0.72rem; color: var(--muted); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+  .fixed-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 600px) { .fixed-grid { grid-template-columns: 1fr; } }
+  .small-btn { padding: 6px 12px; font-size: 0.78rem; }
+
+  /* Revenue visual charts - more prominent */
+  .rev-visual {
+    display: flex;
+    gap: 28px;
+    align-items: center;
+    margin-top: 8px;
+    flex-wrap: wrap;
+    background: #0f172a;
+    padding: 18px;
+    border-radius: 14px;
+    border: 1px solid #1e293b;
+  }
+  .donut-wrap {
+    position: relative;
+    width: 160px;
+    height: 160px;
+    flex-shrink: 0;
+  }
+  .donut {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: conic-gradient(
+      var(--pos) 0% 40%,
+      var(--cash) 40% 70%,
+      var(--non) 70% 100%
+    );
+    mask: radial-gradient(circle, transparent 58%, black 59%);
+    -webkit-mask: radial-gradient(circle, transparent 58%, black 59%);
+  }
+  .donut-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .donut-center strong { display: block; font-size: 1.25rem; color: var(--text); font-weight: 800; }
+  .rev-bars { flex: 1; min-width: 240px; }
+  .rev-bar-item { margin-bottom: 12px; }
+  .rev-bar-label { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 5px; font-weight: 500; }
+  .rev-bar-track { height: 14px; background: #1e293b; border-radius: 8px; overflow: hidden; }
+  .rev-bar-fill { height: 100%; border-radius: 8px; transition: width 0.5s ease; }
+</style>
 </head>
 <body>
-<h1>Locura</h1>
-<p>App in caricamento... Aggiornamento in corso.</p>
-<p>Tra poco sarà disponibile la versione completa.</p>
+<header>
+  <h1>Controllo Ristorante</h1>
+  <p class="subtitle">Dashboard operativa · Flussi di incasso · Margini e utile</p>
+  <div id="remoteConfig" style="margin-top:12px; font-size:0.85rem;">
+    <label style="display:inline; margin-right:8px;">URL Web App (multi-utente):</label>
+    <input type="text" id="remoteUrlInput" placeholder="https://script.google.com/macros/s/..." style="width:420px; display:inline-block; margin-right:8px;">
+    <button onclick="saveRemoteUrl()" class="secondary" style="padding:6px 12px;">Salva URL</button>
+    <button onclick="syncFromRemote()" class="secondary" style="padding:6px 12px; margin-left:6px;">Sincronizza ora</button>
+    <span id="remoteStatus" style="margin-left:12px; color:var(--muted);"></span>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('dashboard')">Dashboard</div>
+  <div class="tab" onclick="showTab('giornaliero')">Giornaliero</div>
+  <div class="tab" onclick="showTab('magazzino')">Magazzino</div>
+  <div class="tab" onclick="showTab('ricette')">Food Cost Ricette</div>
+  <div class="tab" onclick="showTab('simulatore')">Simulatore</div>
+  <div class="tab" onclick="showTab('storico')">Storico</div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="section active">
+  <div class="kpi-grid" id="kpiRow"></div>
+  <div class="grid">
+    <div class="card">
+      <h2>Dati del mese — Costi variabili</h2>
+      <div class="row">
+        <div>
+          <label>Mese di riferimento</label>
+          <input type="month" id="monthSelector" value="2026-11">
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button onclick="loadFromDaily()" style="width:100%;">Carica da Giornaliero</button>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Incassi totali reali (€)</label>
+          <input type="number" id="revenue" value="28500">
+        </div>
+        <div>
+          <label>Base per i calcoli % e margini</label>
+          <select id="revBase" onchange="updateDashboard()">
+            <option value="totale">Totale reale (inclusi non scontrinati)</option>
+            <option value="fiscale">Solo fiscale (POS + Contanti scontrinati)</option>
+          </select>
+        </div>
+      </div>
+      <div id="revBreakdown" style="margin-top:14px;"></div>
+      <div class="row">
+        <div>
+          <label>Costo Food (€)</label>
+          <input type="number" id="foodCost" value="10200">
+        </div>
+        <div>
+          <label>Costo Bevande (€)</label>
+          <input type="number" id="bevCost" value="1800">
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Costo Lavoro totale (€)</label>
+          <input type="number" id="laborCost" value="9800">
+        </div>
+        <div></div>
+      </div>
+      <label>Altri costi variabili (€) — delivery, consumabili, imballaggi...</label>
+      <input type="number" id="otherVar" value="650">
+      <div id="dashResults" style="margin-top:14px;"></div>
+    </div>
+
+    <div class="card">
+      <h2>Costi fissi mensili</h2>
+      <div class="fixed-grid">
+        <div>
+          <label>Affitto (€)</label>
+          <input type="number" id="rent" value="2500">
+        </div>
+        <div>
+          <label>Bollette (luce/gas/acqua) (€)</label>
+          <input type="number" id="utilities" value="850">
+        </div>
+        <div>
+          <label>Commercialista (€)</label>
+          <input type="number" id="accountant" value="350">
+        </div>
+        <div>
+          <label>Assicurazioni (€)</label>
+          <input type="number" id="insurance" value="180">
+        </div>
+        <div>
+          <label>Canoni software / POS (€)</label>
+          <input type="number" id="software" value="120">
+        </div>
+        <div>
+          <label>Altri fissi (€) — tasse stimate, pulizie, ecc.</label>
+          <input type="number" id="otherFixed" value="400">
+        </div>
+      </div>
+      <div id="fixedResults" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <h2>Quadro completo del mese</h2>
+    <div id="fullResults"></div>
+    <div style="margin-top:16px;">
+      <label>Nome periodo</label>
+      <input type="text" id="periodName" value="Novembre 2026">
+      <button onclick="savePeriod()" style="margin-top:8px;">Salva periodo</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <h2>Raccomandazioni automatiche</h2>
+    <div id="recommendations"></div>
+  </div>
+</div>
+
+<!-- GIORNALIERO -->
+<div id="giornaliero" class="section">
+  <div class="grid">
+    <div class="card">
+      <h2>Nuova registrazione giornaliera</h2>
+      <label>Data</label>
+      <input type="date" id="dayDate">
+      <div class="row">
+        <div>
+          <label>Incassi POS / Fiscali (€)</label>
+          <input type="number" id="dayRevPos" step="0.01" placeholder="0" oninput="updateDayTotal()">
+        </div>
+        <div>
+          <label>Contanti con scontrino (€)</label>
+          <input type="number" id="dayRevCashFisc" step="0.01" placeholder="0" oninput="updateDayTotal()">
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Non scontrinato (€)</label>
+          <input type="number" id="dayRevNonFisc" step="0.01" placeholder="0" oninput="updateDayTotal()">
+        </div>
+        <div>
+          <label>Totale incassi del giorno (€)</label>
+          <input type="number" id="dayRevenue" step="0.01" placeholder="0" readonly style="background:#1f2937; font-weight:600;">
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Acquisti Food (€)</label>
+          <input type="number" id="dayFood" step="0.01" placeholder="0">
+        </div>
+        <div>
+          <label>Acquisti Bevande (€)</label>
+          <input type="number" id="dayBev" step="0.01" placeholder="0">
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Costo Lavoro del giorno (€)</label>
+          <input type="number" id="dayLabor" step="0.01" placeholder="0">
+        </div>
+        <div>
+          <label>Altre spese (€)</label>
+          <input type="number" id="dayOther" step="0.01" placeholder="0">
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Link / riferimento fattura</label>
+          <input type="text" id="dayLink" placeholder="es. https://drive.google.com/... o n° fattura">
+        </div>
+        <div></div>
+      </div>
+      <label>Note (opzionale)</label>
+      <textarea id="dayNotes" rows="2" placeholder="es. fattura fornitore X, evento, note aggiuntive..."></textarea>
+      <button onclick="saveDaily()" style="margin-top:12px;">Salva giornata</button>
+      <button onclick="clearDailyForm()" class="secondary" style="margin-top:12px; margin-left:8px;">Pulisci</button>
+      <p class="note" style="margin-top:10px;">Se la data esiste già, il salvataggio viene bloccato. Usa “Modifica” nella lista per correggere.<br>Le date future non sono consentite.</p>
+    </div>
+    <div class="card">
+      <h2>Riepilogo del mese selezionato</h2>
+      <div id="dailyMonthSummary"></div>
+      <p class="note" style="margin-top:12px;">Seleziona il mese nella Dashboard e clicca “Carica da Giornaliero” per aggiornare i totali.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px;">
+    <h2>Importa Fatture Elettroniche (XML)</h2>
+    <p style="color:var(--muted); font-size:0.9rem; margin-bottom:10px;">Carica uno o più file XML di fatture elettroniche. Il gestionale leggerà data, fornitore e importo e li inserirà automaticamente nel giorno di emissione.</p>
+    <input type="file" id="xmlUpload" accept=".xml" multiple onchange="handleXmlUpload(this.files)" style="margin-bottom:10px;">
+    <div id="xmlPreview"></div>
+    <p class="note">Dopo il caricamento ti verrà chiesta la categoria per ogni fattura (Food, Bevande, Altre o Lavoro).</p>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <h2>Registrazioni salvate</h2>
+    <div style="margin-bottom:10px;">
+      <label>Filtra per mese</label>
+      <input type="month" id="filterMonth" onchange="renderDailyList()">
+    </div>
+    <div id="dailyList"></div>
+    <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+      <button onclick="clearAllDaily()" class="secondary">Cancella tutte le registrazioni</button>
+      <button onclick="exportDailyCSV()" class="secondary">Esporta Giornaliero (CSV)</button>
+      <button onclick="exportBackup()" class="secondary">Scarica Backup completo</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <h2>Storico modifiche</h2>
+    <div id="changeLog"></div>
+    <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+      <button onclick="clearChangeLog()" class="secondary">Cancella storico modifiche</button>
+      <button onclick="exportLogCSV()" class="secondary">Esporta Storico (CSV)</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAGAZZINO -->
+<div id="magazzino" class="section">
+  <div class="card">
+    <h2>Acquisti prodotti (da fatture elettroniche)</h2>
+    <div class="row">
+      <div>
+        <label>Filtra per mese</label>
+        <input type="month" id="magMonth" onchange="renderMagazzino()">
+      </div>
+      <div>
+        <label>Cerca prodotto</label>
+        <input type="text" id="magSearch" placeholder="es. coca, birra, cheddar..." oninput="renderMagazzino()">
+      </div>
+    </div>
+    <div id="magSummary" style="margin-top:14px;"></div>
+    <div id="magList" style="margin-top:10px;"></div>
+    <button onclick="clearMagazzino()" class="secondary" style="margin-top:10px;">Cancella tutti i dati magazzino</button>
+  </div>
+</div>
+
+<!-- RICETTE -->
+<div id="ricette" class="section">
+  <div class="grid">
+    <div class="card">
+      <h2>Calcola costo di una ricetta</h2>
+      <label>Nome piatto</label>
+      <input type="text" id="dishName" placeholder="es. Carbonara">
+      <label>Prezzo di vendita (€)</label>
+      <input type="number" id="dishPrice" value="14">
+      <div id="ingredients">
+        <div class="ing-row" style="display:flex; gap:6px; margin-top:8px;">
+          <input type="text" placeholder="Ingrediente" class="ing-name" style="flex:2">
+          <input type="number" placeholder="Costo €" class="ing-cost" step="0.01" style="flex:1">
+          <button class="secondary" onclick="this.parentElement.remove(); calcDish()" style="padding:6px 10px;">✕</button>
+        </div>
+      </div>
+      <button onclick="addIngredient()" style="margin-top:8px;">+ Aggiungi ingrediente</button>
+      <button onclick="calcDish()" style="margin-left:8px;">Calcola</button>
+      <div id="dishResult" style="margin-top:16px;"></div>
+    </div>
+    <div class="card">
+      <h2>Esempio pre-caricato</h2>
+      <p style="color:var(--muted); font-size:0.9rem;">Prova con questi dati o sostituiscili con i tuoi.</p>
+      <button onclick="loadExampleDish()" class="secondary">Carica esempio Carbonara</button>
+      <div id="exampleInfo" style="margin-top:12px; font-size:0.9rem;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SIMULATORE -->
+<div id="simulatore" class="section">
+  <div class="card">
+    <h2>Simula il recupero di margine (a parità di incassi)</h2>
+    <div class="row">
+      <div>
+        <label>Food Cost target (%)</label>
+        <input type="number" id="targetFood" value="30" step="0.5">
+      </div>
+      <div>
+        <label>Labor Cost target (%)</label>
+        <input type="number" id="targetLabor" value="33" step="0.5">
+      </div>
+    </div>
+    <div id="simResult" style="margin-top:16px;"></div>
+  </div>
+</div>
+
+<!-- STORICO -->
+<div id="storico" class="section">
+  <div class="card">
+    <h2>Periodi salvati (solo sul tuo computer)</h2>
+    <div id="historyList"></div>
+    <button onclick="clearHistory()" class="secondary" style="margin-top:10px;">Cancella tutto lo storico</button>
+  </div>
+</div>
+
+<p class="note">
+  Benchmark Italia: Food Cost 28-32% · Labor 30-35% · Prime Cost < 65%.<br>
+  I costi fissi vengono sottratti dopo il contributo variabile per arrivare all’utile netto.<br>
+  Tutti i dati restano solo nel browser (localStorage). Nessun invio esterno.
+</p>
+
+<script>
+// ===== MULTI-UTENTE (Google Apps Script) =====
+const REMOTE_URL_KEY = 'ristoranteRemoteUrl';
+let remoteUrl = localStorage.getItem(REMOTE_URL_KEY) || '';
+let remoteMode = !!remoteUrl;
+
+function getRemoteUrl() {
+  return remoteUrl;
+}
+
+async function remoteGet() {
+  if (!remoteUrl) return null;
+  try {
+    const res = await fetch(remoteUrl);
+    if (!res.ok) throw new Error('Errore rete');
+    return await res.json();
+  } catch (err) {
+    console.error('Remote get failed', err);
+    alert('Impossibile caricare i dati dal server. Controlla l’URL e la connessione.');
+    return null;
+  }
+}
+
+async function remoteSaveDaily(entry) {
+  if (!remoteUrl) return;
+  try {
+    await fetch(remoteUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'saveDaily', data: entry })
+    });
+  } catch (err) {
+    console.error('Remote save failed', err);
+    alert('Salvataggio remoto fallito. I dati sono comunque salvati in locale.');
+  }
+}
+
+async function remoteSaveAll(entries) {
+  if (!remoteUrl) return;
+  try {
+    await fetch(remoteUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'saveAll', data: entries })
+    });
+  } catch (err) {
+    console.error('Remote saveAll failed', err);
+  }
+}
+
+function setRemoteUrl(url) {
+  remoteUrl = (url || '').trim();
+  if (remoteUrl) {
+    localStorage.setItem(REMOTE_URL_KEY, remoteUrl);
+    remoteMode = true;
+  } else {
+    localStorage.removeItem(REMOTE_URL_KEY);
+    remoteMode = false;
+  }
+}
+
+// Override getDailyData to prefer remote when configured
+const _origGetDailyData = function() {
+  return JSON.parse(localStorage.getItem('restDaily') || '[]');
+};
+
+async function loadDailyFromRemote() {
+  const remote = await remoteGet();
+  if (remote && Array.isArray(remote)) {
+    localStorage.setItem('restDaily', JSON.stringify(remote));
+    return remote;
+  }
+  return _origGetDailyData();
+}
+
+function getDailyData() {
+  return _origGetDailyData();
+}
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  if (id === 'storico') renderHistory();
+  if (id === 'giornaliero') {
+    renderDailyList();
+    updateDailySummary();
+    renderChangeLog();
+  }
+  if (id === 'magazzino') renderMagazzino();
+}
+
+function cls(v, good, warn) {
+  return v <= good ? 'good' : v <= warn ? 'warn' : 'bad';
+}
+
+function getFixedTotal() {
+  return (
+    (+document.getElementById('rent').value || 0) +
+    (+document.getElementById('utilities').value || 0) +
+    (+document.getElementById('accountant').value || 0) +
+    (+document.getElementById('insurance').value || 0) +
+    (+document.getElementById('software').value || 0) +
+    (+document.getElementById('otherFixed').value || 0)
+  );
+}
+
+function updateDashboard() {
+  const totalRev = +document.getElementById('revenue').value || 0;
+  const food = +document.getElementById('foodCost').value || 0;
+  const bev = +document.getElementById('bevCost').value || 0;
+  const labor = +document.getElementById('laborCost').value || 0;
+  const other = +document.getElementById('otherVar').value || 0;
+  if (totalRev <= 0) return;
+
+  // Breakdown from loadFromDaily (or 0 if manual)
+  const pos = +(document.getElementById('revenue').dataset.pos || 0);
+  const cash = +(document.getElementById('revenue').dataset.cash || 0);
+  const non = +(document.getElementById('revenue').dataset.non || 0);
+  const fiscale = pos + cash;
+  const baseSel = document.getElementById('revBase') ? document.getElementById('revBase').value : 'totale';
+  const rev = (baseSel === 'fiscale' && fiscale > 0) ? fiscale : totalRev;
+
+  // Show breakdown with visuals
+  const brk = document.getElementById('revBreakdown');
+  if (brk) {
+    if (pos || cash || non) {
+      const tot = pos + cash + non || 1;
+      const pPos = (pos / tot) * 100;
+      const pCash = (cash / tot) * 100;
+      const pNon = (non / tot) * 100;
+      brk.innerHTML = `
+        <div class="rev-visual">
+          <div class="donut-wrap">
+            <div class="donut" style="background: conic-gradient(
+              var(--pos) 0% ${pPos}%,
+              var(--cash) ${pPos}% ${pPos + pCash}%,
+              var(--non) ${pPos + pCash}% 100%
+            );"></div>
+            <div class="donut-center"><strong>${tot.toLocaleString('it-IT',{maximumFractionDigits:0})} €</strong>totale</div>
+          </div>
+          <div class="rev-bars">
+            <div class="rev-bar-item">
+              <div class="rev-bar-label"><span>POS / Fiscali</span><span>${pos.toLocaleString('it-IT')} € (${pPos.toFixed(0)}%)</span></div>
+              <div class="rev-bar-track"><div class="rev-bar-fill" style="width:${pPos}%; background:var(--pos)"></div></div>
+            </div>
+            <div class="rev-bar-item">
+              <div class="rev-bar-label"><span>Contanti scontrinati</span><span>${cash.toLocaleString('it-IT')} € (${pCash.toFixed(0)}%)</span></div>
+              <div class="rev-bar-track"><div class="rev-bar-fill" style="width:${pCash}%; background:var(--cash)"></div></div>
+            </div>
+            <div class="rev-bar-item">
+              <div class="rev-bar-label"><span>Non scontrinato</span><span>${non.toLocaleString('it-IT')} € (${pNon.toFixed(0)}%)</span></div>
+              <div class="rev-bar-track"><div class="rev-bar-fill" style="width:${pNon}%; background:var(--non)"></div></div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:10px; font-size:0.82rem; color:var(--muted);">
+          Fiscale totale: <strong>${fiscale.toLocaleString('it-IT')} €</strong> · Base usata per i calcoli: <strong>${baseSel === 'fiscale' ? 'Solo fiscale' : 'Totale reale'}</strong>
+        </div>
+      `;
+    } else {
+      brk.innerHTML = '<p style="color:var(--muted); font-size:0.85rem;">Nessuna ripartizione caricata (inserimento manuale o dati vecchi). I calcoli usano il totale inserito.</p>';
+    }
+  }
+
+  const foodPct = (food / rev) * 100;
+  const laborPct = (labor / rev) * 100;
+  const prime = foodPct + laborPct;
+  const varTotal = food + bev + labor + other;
+  const contrib = rev - varTotal;
+  const contribPct = (contrib / rev) * 100;
+
+  const fixedTotal = getFixedTotal();
+  const netProfit = contrib - fixedTotal;
+  const netPct = (netProfit / rev) * 100;
+
+  const varPct = varTotal / rev;
+  const cmPct = 1 - varPct;
+  const breakEvenRev = cmPct > 0 ? fixedTotal / cmPct : 0;
+
+  document.getElementById('kpiRow').innerHTML = `
+    <div class="kpi"><div class="num ${cls(foodPct,32,36)}">${foodPct.toFixed(1)}%</div><div class="lbl">Food Cost</div></div>
+    <div class="kpi"><div class="num ${cls(laborPct,35,40)}">${laborPct.toFixed(1)}%</div><div class="lbl">Labor Cost</div></div>
+    <div class="kpi"><div class="num ${cls(prime,65,70)}">${prime.toFixed(1)}%</div><div class="lbl">Prime Cost</div></div>
+    <div class="kpi"><div class="num ${contribPct>12?'good':contribPct>5?'warn':'bad'}">${contrib.toLocaleString('it-IT',{maximumFractionDigits:0})} €</div><div class="lbl">Contributo</div></div>
+    <div class="kpi"><div class="num ${netProfit>0?'good':'bad'}">${netProfit.toLocaleString('it-IT',{maximumFractionDigits:0})} €</div><div class="lbl">Utile netto</div></div>
+  `;
+
+  document.getElementById('dashResults').innerHTML = `
+    <div class="metric"><span>Food Cost</span><span class="value ${cls(foodPct,32,36)}">${foodPct.toFixed(1)}%</span></div>
+    <div class="bar-bg"><div class="bar ${cls(foodPct,32,36)}" style="width:${Math.min(foodPct,50)*2}%; background:currentColor"></div></div>
+    <div class="metric"><span>Labor Cost</span><span class="value ${cls(laborPct,35,40)}">${laborPct.toFixed(1)}%</span></div>
+    <div class="bar-bg"><div class="bar ${cls(laborPct,35,40)}" style="width:${Math.min(laborPct,50)*2}%; background:currentColor"></div></div>
+    <div class="metric"><span>Prime Cost</span><span class="value ${cls(prime,65,70)}">${prime.toFixed(1)}%</span></div>
+    <div class="metric"><span>Contributo dopo costi variabili</span><span class="value">${contrib.toLocaleString('it-IT',{maximumFractionDigits:0})} € (${contribPct.toFixed(1)}%)</span></div>
+  `;
+
+  document.getElementById('fixedResults').innerHTML = `
+    <div class="metric"><span>Totale costi fissi</span><span class="value">${fixedTotal.toLocaleString('it-IT',{maximumFractionDigits:0})} €</span></div>
+    <div class="metric"><span>% sui ricavi</span><span class="value">${((fixedTotal/rev)*100).toFixed(1)}%</span></div>
+  `;
+
+  document.getElementById('fullResults').innerHTML = `
+    <div class="metric"><span>Contributo dopo variabili</span><span>${contrib.toLocaleString('it-IT',{maximumFractionDigits:0})} €</span></div>
+    <div class="metric"><span>− Costi fissi</span><span>${fixedTotal.toLocaleString('it-IT',{maximumFractionDigits:0})} €</span></div>
+    <div class="metric"><span><strong>Utile (o perdita) del mese</strong></span><span class="value ${netProfit>=0?'good':'bad'}">${netProfit>=0?'+':''}${netProfit.toLocaleString('it-IT',{maximumFractionDigits:0})} € (${netPct.toFixed(1)}%)</span></div>
+    <div class="metric"><span>Ricavi minimi per pareggio</span><span class="value">${breakEvenRev.toLocaleString('it-IT',{maximumFractionDigits:0})} €</span></div>
+    <div class="metric"><span>Margine di sicurezza</span><span class="value ${rev>breakEvenRev?'good':'bad'}">${(rev - breakEvenRev).toLocaleString('it-IT',{maximumFractionDigits:0})} €</span></div>
+  `;
+
+  let recs = [];
+  if (foodPct > 34) recs.push(`Food Cost al ${foodPct.toFixed(1)}% è alto. Target 28-32%. Riducendo di 3 punti recuperi circa ${(rev*0.03).toLocaleString('it-IT',{maximumFractionDigits:0})} € al mese.`);
+  if (laborPct > 37) recs.push(`Labor Cost al ${laborPct.toFixed(1)}% è sopra il target. Controlla turni e produttività.`);
+  if (prime > 68) recs.push(`Prime Cost al ${prime.toFixed(1)}% lascia poco spazio per i costi fissi e l’utile.`);
+  if (fixedTotal > contrib) recs.push(`I costi fissi superano il contributo. Sei in perdita di ${Math.abs(netProfit).toLocaleString('it-IT',{maximumFractionDigits:0})} €. Devi aumentare i ricavi o ridurre i fissi/variabili.`);
+  else if (netProfit > 0 && netPct < 5) recs.push(`Utile positivo ma stretto (${netPct.toFixed(1)}%). Tieni d’occhio i fissi e cerca di migliorare il contributo.`);
+  if (foodPct <= 32 && laborPct <= 35 && netProfit > 0) recs.push(`Numeri in zona sana. Continua a monitorare settimanalmente.`);
+  if (recs.length === 0) recs.push("Inserisci i dati per vedere le raccomandazioni.");
+
+  document.getElementById('recommendations').innerHTML = recs.map(r => `<div class="rec">${r}</div>`).join('');
+  updateSim();
+}
+
+function updateSim() {
+  const rev = +document.getElementById('revenue').value || 0;
+  const food = +document.getElementById('foodCost').value || 0;
+  const bev = +document.getElementById('bevCost').value || 0;
+  const labor = +document.getElementById('laborCost').value || 0;
+  const other = +document.getElementById('otherVar').value || 0;
+  const tFood = +document.getElementById('targetFood').value || 30;
+  const tLabor = +document.getElementById('targetLabor').value || 33;
+  if (rev <= 0) return;
+
+  const current = rev - food - bev - labor - other;
+  const newFood = rev * (tFood / 100);
+  const newLabor = rev * (tLabor / 100);
+  const newContrib = rev - newFood - bev - newLabor - other;
+  const delta = newContrib - current;
+  const fixedTotal = getFixedTotal();
+  const newNet = newContrib - fixedTotal;
+
+  document.getElementById('simResult').innerHTML = `
+    <div class="metric"><span>Contributo attuale</span><span>${current.toLocaleString('it-IT',{maximumFractionDigits:0})} €</span></div>
+    <div class="metric"><span>Contributo con target</span><span class="good">${newContrib.toLocaleString('it-IT',{maximumFractionDigits:0})} €</span></div>
+    <div class="metric"><span>Differenza mensile sul contributo</span><span class="value ${delta>0?'good':'bad'}">${delta>0?'+':''}${delta.toLocaleString('it-IT',{maximumFractionDigits:0})} €</span></div>
+    <div class="metric"><span>Utile netto con target (dopo fissi)</span><span class="value ${newNet>0?'good':'bad'}">${newNet.toLocaleString('it-IT',{maximumFractionDigits:0})} €</span></div>
+    <div class="metric"><span>Impatto annuale stimato sul contributo</span><span class="value good">${(delta*12).toLocaleString('it-IT',{maximumFractionDigits:0})} €</span></div>
+  `;
+}
+
+function addIngredient() {
+  const div = document.createElement('div');
+  div.className = 'ing-row';
+  div.style = 'display:flex; gap:6px; margin-top:8px;';
+  div.innerHTML = `
+    <input type="text" placeholder="Ingrediente" class="ing-name" style="flex:2">
+    <input type="number" placeholder="Costo €" class="ing-cost" step="0.01" style="flex:1" oninput="calcDish()">
+    <button class="secondary" onclick="this.parentElement.remove(); calcDish()" style="padding:6px 10px;">✕</button>
+  `;
+  document.getElementById('ingredients').appendChild(div);
+}
+
+function calcDish() {
+  const price = +document.getElementById('dishPrice').value || 0;
+  const names = [...document.querySelectorAll('.ing-name')].map(i => i.value);
+  const costs = [...document.querySelectorAll('.ing-cost')].map(i => +i.value || 0);
+  const total = costs.reduce((a,b) => a+b, 0);
+  if (price <= 0 || total <= 0) {
+    document.getElementById('dishResult').innerHTML = '';
+    return;
+  }
+  const pct = (total / price) * 100;
+  document.getElementById('dishResult').innerHTML = `
+    <div class="metric"><span>Costo totale ingredienti</span><span>${total.toFixed(2)} €</span></div>
+    <div class="metric"><span>Food Cost %</span><span class="value ${cls(pct,32,36)}">${pct.toFixed(1)}%</span></div>
+    <div class="metric"><span>Margine lordo sul piatto</span><span>${(price - total).toFixed(2)} €</span></div>
+  `;
+}
+
+function loadExampleDish() {
+  document.getElementById('dishName').value = 'Carbonara';
+  document.getElementById('dishPrice').value = '14';
+  const container = document.getElementById('ingredients');
+  container.innerHTML = '';
+  const example = [
+    {name: 'Spaghetti', cost: 0.45},
+    {name: 'Guanciale', cost: 1.80},
+    {name: 'Uova', cost: 0.60},
+    {name: 'Pecorino', cost: 0.90},
+    {name: 'Pepe + olio', cost: 0.15}
+  ];
+  example.forEach(e => {
+    const div = document.createElement('div');
+    div.style = 'display:flex; gap:6px; margin-top:8px;';
+    div.innerHTML = `
+      <input type="text" value="${e.name}" class="ing-name" style="flex:2">
+      <input type="number" value="${e.cost}" class="ing-cost" step="0.01" style="flex:1" oninput="calcDish()">
+      <button class="secondary" onclick="this.parentElement.remove(); calcDish()" style="padding:6px 10px;">✕</button>
+    `;
+    container.appendChild(div);
+  });
+  calcDish();
+  document.getElementById('exampleInfo').innerHTML = '<p>Esempio: con questi costi la carbonara ha un food cost intorno al 28%. Prova a cambiare i prezzi degli ingredienti.</p>';
+}
+
+function savePeriod() {
+  const name = document.getElementById('periodName').value.trim() || 'Periodo';
+  const data = {
+    name,
+    date: new Date().toISOString(),
+    revenue: +document.getElementById('revenue').value,
+    food: +document.getElementById('foodCost').value,
+    bev: +document.getElementById('bevCost').value,
+    labor: +document.getElementById('laborCost').value,
+    other: +document.getElementById('otherVar').value,
+    rent: +document.getElementById('rent').value,
+    utilities: +document.getElementById('utilities').value,
+    accountant: +document.getElementById('accountant').value,
+    insurance: +document.getElementById('insurance').value,
+    software: +document.getElementById('software').value,
+    otherFixed: +document.getElementById('otherFixed').value
+  };
+  let history = JSON.parse(localStorage.getItem('restHistory3') || '[]');
+  history.unshift(data);
+  if (history.length > 30) history = history.slice(0, 30);
+  localStorage.setItem('restHistory3', JSON.stringify(history));
+  alert('Periodo salvato: ' + name);
+  renderHistory();
+}
+
+function renderHistory() {
+  const history = JSON.parse(localStorage.getItem('restHistory3') || '[]');
+  const el = document.getElementById('historyList');
+  if (!history.length) {
+    el.innerHTML = '<p style="color:var(--muted)">Nessun periodo salvato. Salva dalla Dashboard.</p>';
+    return;
+  }
+  let html = '<table><tr><th>Periodo</th><th>Incassi</th><th>Food %</th><th>Labor %</th><th>Utile</th><th></th></tr>';
+  history.forEach((h, i) => {
+    const fp = ((h.food / h.revenue)*100).toFixed(1);
+    const lp = ((h.labor / h.revenue)*100).toFixed(1);
+    const fixed = (h.rent||0)+(h.utilities||0)+(h.accountant||0)+(h.insurance||0)+(h.software||0)+(h.otherFixed||0);
+    const contrib = h.revenue - h.food - h.bev - h.labor - h.other;
+    const net = contrib - fixed;
+    html += `<tr>
+      <td>${h.name}</td>
+      <td>${h.revenue.toLocaleString('it-IT')} €</td>
+      <td class="${cls(+fp,32,36)}">${fp}%</td>
+      <td class="${cls(+lp,35,40)}">${lp}%</td>
+      <td class="${net>=0?'good':'bad'}">${net.toLocaleString('it-IT',{maximumFractionDigits:0})} €</td>
+      <td><button class="secondary small-btn" onclick="loadPeriod(${i})">Carica</button></td>
+    </tr>`;
+  });
+  html += '</table>';
+  el.innerHTML = html;
+}
+
+function loadPeriod(index) {
+  const history = JSON.parse(localStorage.getItem('restHistory3') || '[]');
+  const h = history[index];
+  document.getElementById('revenue').value = h.revenue;
+  document.getElementById('foodCost').value = h.food;
+  document.getElementById('bevCost').value = h.bev;
+  document.getElementById('laborCost').value = h.labor;
+  document.getElementById('otherVar').value = h.other;
+  document.getElementById('rent').value = h.rent || 0;
+  document.getElementById('utilities').value = h.utilities || 0;
+  document.getElementById('accountant').value = h.accountant || 0;
+  document.getElementById('insurance').value = h.insurance || 0;
+  document.getElementById('software').value = h.software || 0;
+  document.getElementById('otherFixed').value = h.otherFixed || 0;
+  document.getElementById('periodName').value = h.name;
+  updateDashboard();
+  showTab('dashboard');
+  document.querySelector('.tab').classList.add('active');
+}
+
+function clearHistory() {
+  if (confirm('Cancellare tutto lo storico?')) {
+    localStorage.removeItem('restHistory3');
+    renderHistory();
+  }
+}
+
+// ===== GIORNALIERO =====
+let editingId = null;
+
+function getDailyData() {
+  return JSON.parse(localStorage.getItem('restDaily') || '[]');
+}
+
+function getChangeLog() {
+  return JSON.parse(localStorage.getItem('restChangeLog') || '[]');
+}
+
+function addLog(action, date, details) {
+  const log = getChangeLog();
+  log.unshift({
+    time: new Date().toISOString(),
+    action,
+    date,
+    details
+  });
+  if (log.length > 200) log.length = 200;
+  localStorage.setItem('restChangeLog', JSON.stringify(log));
+  renderChangeLog();
+}
+
+function saveRemoteUrl() {
+  const url = document.getElementById('remoteUrlInput').value;
+  setRemoteUrl(url);
+  updateRemoteStatus();
+  if (remoteUrl) {
+    alert('URL salvato. Clicca "Sincronizza ora" per caricare i dati condivisi.');
+  } else {
+    alert('Modalità locale attivata.');
+  }
+}
+
+async function syncFromRemote() {
+  if (!remoteUrl) { alert('Imposta prima l’URL della Web App'); return; }
+  const data = await loadDailyFromRemote();
+  renderDailyList();
+  updateDailySummary();
+  updateDashboard();
+  alert(`Sincronizzazione completata. ${data.length} registrazioni caricate.`);
+}
+
+function updateRemoteStatus() {
+  const el = document.getElementById('remoteStatus');
+  if (el) {
+    el.textContent = remoteMode ? '● Multi-utente attivo' : '○ Solo locale';
+    el.style.color = remoteMode ? 'var(--good)' : 'var(--muted)';
+  }
+  const input = document.getElementById('remoteUrlInput');
+  if (input) input.value = remoteUrl || '';
+}
+
+// Init remote status + auto-sync if URL is set
+document.addEventListener('DOMContentLoaded', async () => {
+  updateRemoteStatus();
+  if (remoteMode) {
+    const statusEl = document.getElementById('remoteStatus');
+    if (statusEl) statusEl.textContent = '● Sincronizzazione...';
+    try {
+      await loadDailyFromRemote();
+      renderDailyList();
+      updateDailySummary();
+      updateDashboard();
+      if (statusEl) statusEl.textContent = '● Multi-utente attivo (sincronizzato)';
+    } catch (e) {
+      if (statusEl) statusEl.textContent = '● Multi-utente (errore sync)';
+    }
+  }
+});
+updateRemoteStatus();
+
+function updateDayTotal() {
+  const pos = +document.getElementById('dayRevPos').value || 0;
+  const cash = +document.getElementById('dayRevCashFisc').value || 0;
+  const non = +document.getElementById('dayRevNonFisc').value || 0;
+  document.getElementById('dayRevenue').value = (pos + cash + non).toFixed(2);
+}
+
+function saveDaily() {
+  const date = document.getElementById('dayDate').value;
+  if (!date) { alert('Inserisci una data'); return; }
+
+  // Blocco date future
+  const today = new Date().toISOString().split('T')[0];
+  if (date > today) {
+    alert('Non è possibile registrare date future.');
+    return;
+  }
+
+  const revPos = +document.getElementById('dayRevPos').value || 0;
+  const revCashFisc = +document.getElementById('dayRevCashFisc').value || 0;
+  const revNonFisc = +document.getElementById('dayRevNonFisc').value || 0;
+  const revenue = revPos + revCashFisc + revNonFisc;
+
+  const entry = {
+    id: editingId || Date.now(),
+    date,
+    revPos,
+    revCashFisc,
+    revNonFisc,
+    revenue,
+    food: +document.getElementById('dayFood').value || 0,
+    bev: +document.getElementById('dayBev').value || 0,
+    labor: +document.getElementById('dayLabor').value || 0,
+    other: +document.getElementById('dayOther').value || 0,
+    link: document.getElementById('dayLink').value.trim(),
+    notes: document.getElementById('dayNotes').value.trim()
+  };
+
+  let data = getDailyData();
+
+  if (editingId) {
+    // Modifica esistente
+    const idx = data.findIndex(d => d.id == editingId);
+    if (idx >= 0) {
+      const old = data[idx];
+      const changes = [];
+      if (old.revenue !== entry.revenue) changes.push(`Incassi totali ${old.revenue} → ${entry.revenue}`);
+      if ((old.revPos||0) !== entry.revPos) changes.push(`POS ${old.revPos||0} → ${entry.revPos}`);
+      if ((old.revCashFisc||0) !== entry.revCashFisc) changes.push(`Contanti fisc. ${old.revCashFisc||0} → ${entry.revCashFisc}`);
+      if ((old.revNonFisc||0) !== entry.revNonFisc) changes.push(`Non scontr. ${old.revNonFisc||0} → ${entry.revNonFisc}`);
+      if (old.food !== entry.food) changes.push(`Food ${old.food} → ${entry.food}`);
+      if (old.bev !== entry.bev) changes.push(`Bevande ${old.bev} → ${entry.bev}`);
+      if ((old.labor||0) !== entry.labor) changes.push(`Lavoro ${old.labor||0} → ${entry.labor}`);
+      if (old.other !== entry.other) changes.push(`Altre ${old.other} → ${entry.other}`);
+      if ((old.link||'') !== entry.link) changes.push(`Link modificato`);
+      if (old.notes !== entry.notes) changes.push(`Note modificate`);
+      data[idx] = entry;
+      addLog('Modificata', date, changes.length ? changes.join(', ') : 'Nessuna variazione di valore');
+    }
+  } else {
+    // Nuova registrazione
+    const existingIndex = data.findIndex(d => d.date === date);
+    if (existingIndex >= 0) {
+      const existing = data[existingIndex];
+      const msg = `ATTENZIONE: Esiste già una registrazione per il ${date.split('-').reverse().join('/')}.\n\n` +
+                  `Valori attuali:\n` +
+                  `• Incassi totali: ${existing.revenue.toLocaleString('it-IT')} €\n` +
+                  `• POS/Fiscali: ${(existing.revPos||0).toLocaleString('it-IT')} €\n` +
+                  `• Contanti scontrinati: ${(existing.revCashFisc||0).toLocaleString('it-IT')} €\n` +
+                  `• Non scontrinato: ${(existing.revNonFisc||0).toLocaleString('it-IT')} €\n` +
+                  `• Food: ${existing.food.toLocaleString('it-IT')} €\n` +
+                  `• Bevande: ${existing.bev.toLocaleString('it-IT')} €\n` +
+                  `• Lavoro: ${(existing.labor||0).toLocaleString('it-IT')} €\n` +
+                  `• Altre: ${existing.other.toLocaleString('it-IT')} €\n` +
+                  `• Note: ${existing.notes || '—'}\n\n` +
+                  `Per evitare di perdere dati, la sovrascrittura diretta è bloccata.\n` +
+                  `Usa il pulsante "Modifica" nella lista qui sotto per correggere i valori.`;
+      alert(msg);
+      return;
+    }
+    data.push(entry);
+    addLog('Creata', date, `Incassi totali ${entry.revenue} € (POS ${entry.revPos}, Cont.fisc ${entry.revCashFisc}, Non ${entry.revNonFisc}), Food ${entry.food} €, Bev ${entry.bev} €, Lavoro ${entry.labor} €, Altre ${entry.other} €`);
+  }
+
+  data.sort((a,b) => b.date.localeCompare(a.date));
+  localStorage.setItem('restDaily', JSON.stringify(data));
+  if (remoteMode) remoteSaveDaily(entry);
+  const wasEditing = !!editingId;
+  editingId = null;
+  alert(wasEditing ? 'Modifica salvata' : 'Giornata salvata correttamente');
+  clearDailyForm();
+  renderDailyList();
+  updateDailySummary();
+  checkAnomalies(entry);
+}
+
+function clearDailyForm() {
+  document.getElementById('dayDate').value = '';
+  document.getElementById('dayRevPos').value = '';
+  document.getElementById('dayRevCashFisc').value = '';
+  document.getElementById('dayRevNonFisc').value = '';
+  document.getElementById('dayRevenue').value = '';
+  document.getElementById('dayFood').value = '';
+  document.getElementById('dayBev').value = '';
+  document.getElementById('dayLabor').value = '';
+  document.getElementById('dayOther').value = '';
+  document.getElementById('dayLink').value = '';
+  document.getElementById('dayNotes').value = '';
+  editingId = null;
+}
+
+function checkAnomalies(entry) {
+  const all = getDailyData().filter(d => d.date !== entry.date && d.revenue > 0);
+  if (all.length < 5) return; // serve un po' di storico
+  const avgRev = all.reduce((s,d) => s + d.revenue, 0) / all.length;
+  if (entry.revenue > 0 && (entry.revenue > avgRev * 1.8 || entry.revenue < avgRev * 0.4)) {
+    alert(`Attenzione anomalia: gli incassi di questo giorno (${entry.revenue.toLocaleString('it-IT')} €) sono molto diversi dalla media recente (${Math.round(avgRev).toLocaleString('it-IT')} €). Verifica i dati.`);
+  }
+  if (entry.revenue > 0) {
+    const foodPct = (entry.food / entry.revenue) * 100;
+    if (foodPct > 45 || foodPct < 15) {
+      alert(`Attenzione anomalia: Food Cost giornaliero al ${foodPct.toFixed(1)}% (fuori dal range tipico 20-40%).`);
+    }
+  }
+}
+
+function renderDailyList() {
+  const filter = document.getElementById('filterMonth').value;
+  let data = getDailyData();
+  if (filter) {
+    data = data.filter(d => d.date.startsWith(filter));
+  }
+  const el = document.getElementById('dailyList');
+  if (!data.length) {
+    el.innerHTML = '<p style="color:var(--muted)">Nessuna registrazione. Aggiungine una a sinistra.</p>';
+    return;
+  }
+  let html = '<table><tr><th>Data</th><th>POS/Fisc</th><th>Cont. scontr.</th><th>Non scontr.</th><th>Totale</th><th>Food</th><th>Bevande</th><th>Lavoro</th><th>Altre</th><th>Link</th><th>Note</th><th></th></tr>';
+  data.forEach(d => {
+    const linkHtml = d.link ? `<a href="${d.link.startsWith('http') ? d.link : '#'}" target="_blank" style="color:#93c5fd;">${d.link.length > 30 ? d.link.slice(0,30)+'…' : d.link}</a>` : '—';
+    const pos = d.revPos || 0;
+    const cash = d.revCashFisc || 0;
+    const non = d.revNonFisc || 0;
+    html += `<tr>
+      <td>${d.date.split('-').reverse().join('/')}</td>
+      <td>${pos.toLocaleString('it-IT')} €</td>
+      <td>${cash.toLocaleString('it-IT')} €</td>
+      <td>${non.toLocaleString('it-IT')} €</td>
+      <td><strong>${d.revenue.toLocaleString('it-IT')} €</strong></td>
+      <td>${d.food.toLocaleString('it-IT')} €</td>
+      <td>${d.bev.toLocaleString('it-IT')} €</td>
+      <td>${(d.labor||0).toLocaleString('it-IT')} €</td>
+      <td>${d.other.toLocaleString('it-IT')} €</td>
+      <td>${linkHtml}</td>
+      <td>${d.notes || '—'}</td>
+      <td>
+        <button class="secondary small-btn" onclick="editDaily('${d.id}')">Modifica</button>
+        <button class="secondary small-btn" onclick="deleteDaily('${d.id}')" style="margin-left:4px;">✕</button>
+      </td>
+    </tr>`;
+  });
+  html += '</table>';
+  el.innerHTML = html;
+}
+
+function editDaily(id) {
+  const data = getDailyData();
+  const d = data.find(x => x.id == id);
+  if (!d) return;
+  document.getElementById('dayDate').value = d.date;
+  document.getElementById('dayRevPos').value = d.revPos || 0;
+  document.getElementById('dayRevCashFisc').value = d.revCashFisc || 0;
+  document.getElementById('dayRevNonFisc').value = d.revNonFisc || (d.revPos === undefined && d.revCashFisc === undefined ? d.revenue : 0);
+  document.getElementById('dayRevenue').value = d.revenue || 0;
+  document.getElementById('dayFood').value = d.food;
+  document.getElementById('dayBev').value = d.bev;
+  document.getElementById('dayLabor').value = d.labor || 0;
+  document.getElementById('dayOther').value = d.other;
+  document.getElementById('dayLink').value = d.link || '';
+  document.getElementById('dayNotes').value = d.notes || '';
+  editingId = d.id;
+  document.getElementById('dayDate').focus();
+  alert('Stai modificando la registrazione del ' + d.date.split('-').reverse().join('/') + '. Dopo le modifiche clicca “Salva giornata”.');
+}
+
+function deleteDaily(id, silent = false) {
+  if (!silent && !confirm('Eliminare questa registrazione?')) return;
+  let data = getDailyData();
+  const entry = data.find(d => d.id == id);
+  data = data.filter(d => d.id != id);
+  localStorage.setItem('restDaily', JSON.stringify(data));
+  if (remoteMode) remoteSaveAll(data);
+  if (entry && !silent) {
+    addLog('Eliminata', entry.date, `Incassi ${entry.revenue} €, Food ${entry.food} €, Bev ${entry.bev} €, Altre ${entry.other} €`);
+  }
+  if (!silent) {
+    renderDailyList();
+    updateDailySummary();
+  }
+}
+
+function clearAllDaily() {
+  if (confirm('Cancellare TUTTE le registrazioni giornaliere?')) {
+    const count = getDailyData().length;
+    localStorage.removeItem('restDaily');
+    if (remoteMode) remoteSaveAll([]);
+    addLog('Cancellazione totale', '-', `Eliminate ${count} registrazioni`);
+    renderDailyList();
+    updateDailySummary();
+  }
+}
+
+function renderChangeLog() {
+  const log = getChangeLog();
+  const el = document.getElementById('changeLog');
+  if (!log.length) {
+    el.innerHTML = '<p style="color:var(--muted)">Nessuna modifica registrata.</p>';
+    return;
+  }
+  let html = '<table><tr><th>Quando</th><th>Azione</th><th>Data registrazione</th><th>Dettagli</th></tr>';
+  log.slice(0, 50).forEach(l => {
+    const when = new Date(l.time).toLocaleString('it-IT', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
+    html += `<tr>
+      <td>${when}</td>
+      <td>${l.action}</td>
+      <td>${l.date === '-' ? '—' : l.date.split('-').reverse().join('/')}</td>
+      <td>${l.details}</td>
+    </tr>`;
+  });
+  html += '</table>';
+  if (log.length > 50) html += `<p class="note">Mostrate le ultime 50 modifiche su ${log.length}.</p>`;
+  el.innerHTML = html;
+}
+
+function clearChangeLog() {
+  if (confirm('Cancellare lo storico delle modifiche?')) {
+    localStorage.removeItem('restChangeLog');
+    renderChangeLog();
+  }
+}
+
+function updateDailySummary() {
+  const month = document.getElementById('monthSelector').value || document.getElementById('filterMonth').value;
+  if (!month) {
+    document.getElementById('dailyMonthSummary').innerHTML = '<p style="color:var(--muted)">Seleziona un mese.</p>';
+    return;
+  }
+  const data = getDailyData().filter(d => d.date.startsWith(month));
+  const totRev = data.reduce((s,d) => s + (d.revenue||0), 0);
+  const totPos = data.reduce((s,d) => s + (d.revPos||0), 0);
+  const totCash = data.reduce((s,d) => s + (d.revCashFisc||0), 0);
+  const totNon = data.reduce((s,d) => s + (d.revNonFisc||0), 0);
+  const totFood = data.reduce((s,d) => s + d.food, 0);
+  const totBev = data.reduce((s,d) => s + d.bev, 0);
+  const totLabor = data.reduce((s,d) => s + (d.labor||0), 0);
+  const totOther = data.reduce((s,d) => s + d.other, 0);
+  const fiscale = totPos + totCash;
+  document.getElementById('dailyMonthSummary').innerHTML = `
+    <div class="metric"><span>Giorni registrati</span><span>${data.length}</span></div>
+    <div class="metric"><span>Totale Incassi (reali)</span><span class="value">${totRev.toLocaleString('it-IT')} €</span></div>
+    <div class="metric"><span>— di cui POS / Fiscali</span><span>${totPos.toLocaleString('it-IT')} €</span></div>
+    <div class="metric"><span>— di cui Contanti scontrinati</span><span>${totCash.toLocaleString('it-IT')} €</span></div>
+    <div class="metric"><span>— di cui Non scontrinato</span><span>${totNon.toLocaleString('it-IT')} €</span></div>
+    <div class="metric"><span>Totale Fiscale (POS + Contanti)</span><span class="value">${fiscale.toLocaleString('it-IT')} €</span></div>
+    <div class="metric"><span>Totale Acquisti Food</span><span>${totFood.toLocaleString('it-IT')} €</span></div>
+    <div class="metric"><span>Totale Acquisti Bevande</span><span>${totBev.toLocaleString('it-IT')} €</span></div>
+    <div class="metric"><span>Totale Costo Lavoro</span><span>${totLabor.toLocaleString('it-IT')} €</span></div>
+    <div class="metric"><span>Totale Altre spese</span><span>${totOther.toLocaleString('it-IT')} €</span></div>
+  `;
+}
+
+function loadFromDaily() {
+  const month = document.getElementById('monthSelector').value;
+  if (!month) { alert('Seleziona un mese'); return; }
+  const data = getDailyData().filter(d => d.date.startsWith(month));
+  if (!data.length) { alert('Nessuna registrazione per questo mese'); return; }
+  const totRev = data.reduce((s,d) => s + (d.revenue||0), 0);
+  const totPos = data.reduce((s,d) => s + (d.revPos||0), 0);
+  const totCash = data.reduce((s,d) => s + (d.revCashFisc||0), 0);
+  const totNon = data.reduce((s,d) => s + (d.revNonFisc||0), 0);
+  const totFood = data.reduce((s,d) => s + d.food, 0);
+  const totBev = data.reduce((s,d) => s + d.bev, 0);
+  const totLabor = data.reduce((s,d) => s + (d.labor||0), 0);
+  const totOther = data.reduce((s,d) => s + d.other, 0);
+  document.getElementById('revenue').value = Math.round(totRev);
+  // Store breakdown for dashboard display / base calc
+  document.getElementById('revenue').dataset.pos = Math.round(totPos);
+  document.getElementById('revenue').dataset.cash = Math.round(totCash);
+  document.getElementById('revenue').dataset.non = Math.round(totNon);
+  document.getElementById('foodCost').value = Math.round(totFood);
+  document.getElementById('bevCost').value = Math.round(totBev);
+  document.getElementById('laborCost').value = Math.round(totLabor);
+  document.getElementById('otherVar').value = Math.round(totOther);
+  // Il Labor resta manuale (di solito è mensile)
+  const [y, m] = month.split('-');
+  const monthNames = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+  document.getElementById('periodName').value = `${monthNames[+m-1]} ${y}`;
+  updateDashboard();
+  alert(`Caricati i totali di ${data.length} giorni per ${monthNames[+m-1]} ${y}`);
+}
+
+// Init
+['revenue','foodCost','bevCost','laborCost','otherVar','targetFood','targetLabor',
+ 'rent','utilities','accountant','insurance','software','otherFixed'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', updateDashboard);
+});
+
+document.getElementById('monthSelector').addEventListener('change', () => {
+  updateDailySummary();
+});
+
+// Imposta data di oggi di default nel form giornaliero
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('dayDate').value = today;
+document.getElementById('magMonth').value = today.slice(0,7);
+
+function exportDailyCSV() {
+  const data = getDailyData();
+  if (!data.length) { alert('Nessun dato da esportare'); return; }
+  let csv = 'Data;POS_Fiscali;Contanti_scontrinati;Non_scontrinato;Totale_Incassi;Food;Bevande;Lavoro;Altre;Link;Note\n';
+  data.forEach(d => {
+    csv += `${d.date};${d.revPos||0};${d.revCashFisc||0};${d.revNonFisc||0};${d.revenue};${d.food};${d.bev};${d.labor||0};${d.other};"${(d.link||'').replace(/"/g,'""')}";"${(d.notes||'').replace(/"/g,'""')}"\n`;
+  });
+  downloadFile(csv, 'giornaliero_ristorante.csv', 'text/csv;charset=utf-8');
+}
+
+function exportLogCSV() {
+  const log = getChangeLog();
+  if (!log.length) { alert('Nessuno storico da esportare'); return; }
+  let csv = 'Quando;Azione;Data registrazione;Dettagli\n';
+  log.forEach(l => {
+    const when = new Date(l.time).toLocaleString('it-IT');
+    csv += `"${when}";${l.action};${l.date};"${(l.details||'').replace(/"/g,'""')}"\n`;
+  });
+  downloadFile(csv, 'storico_modifiche.csv', 'text/csv;charset=utf-8');
+}
+
+function handleXmlUpload(files) {
+  if (!files || !files.length) return;
+  Array.from(files).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        parseAndImportInvoice(e.target.result, file.name);
+      } catch (err) {
+        alert('Errore nel file ' + file.name + ': ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+  });
+  document.getElementById('xmlUpload').value = '';
+}
+
+function parseAndImportInvoice(xmlText, filename) {
+  const parser = new DOMParser();
+  const xml = parser.parseFromString(xmlText, 'text/xml');
+  if (xml.querySelector('parsererror')) throw new Error('XML non valido');
+
+  const getText = (selector) => {
+    const el = xml.querySelector(selector);
+    return el ? el.textContent.trim() : '';
+  };
+
+  let date = getText('Data') || getText('DataFattura');
+  if (!date) {
+    const allDates = xml.querySelectorAll('Data');
+    if (allDates.length) date = allDates[0].textContent.trim();
+  }
+  const numero = getText('Numero') || getText('NumeroFattura');
+  const fornitore = getText('Denominazione') || 'Fornitore sconosciuto';
+  let importo = parseFloat(getText('ImportoTotaleDocumento') || getText('ImportoPagamento') || '0') || 0;
+
+  if (!date || importo <= 0) {
+    alert('Impossibile leggere data o importo dalla fattura ' + filename + '. Controlla che sia una fattura elettronica valida.');
+    return;
+  }
+
+  // Normalizza data
+  let isoDate = date;
+  if (date.includes('/')) {
+    const p = date.split('/');
+    if (p.length === 3 && p[2].length === 4) isoDate = `${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}`;
+  } else if (/^\d{8}$/.test(date)) {
+    isoDate = `${date.slice(0,4)}-${date.slice(4,6)}-${date.slice(6,8)}`;
+  }
+
+  // Controllo duplicati (numero + fornitore + data)
+  const existingInvoices = JSON.parse(localStorage.getItem('restInvoices') || '[]');
+  const invoiceKey = `${numero || 'senza-numero'}|${fornitore}|${isoDate}`;
+  if (existingInvoices.some(inv => inv.key === invoiceKey)) {
+    alert(`Questa fattura risulta già importata:\n\nFornitore: ${fornitore}\nNumero: ${numero || '—'}\nData: ${isoDate.split('-').reverse().join('/')}\n\nImportazione annullata per evitare duplicati.`);
+    return;
+  }
+
+  const today = new Date().toISOString().split('T')[0];
+  if (isoDate > today) {
+    alert(`La fattura ha data futura (${isoDate}). Saltata.`);
+    return;
+  }
+
+  const category = prompt(
+    `Fattura importata:\n\nFornitore: ${fornitore}\nData: ${isoDate.split('-').reverse().join('/')}\nNumero: ${numero || '—'}\nImporto: ${importo.toLocaleString('it-IT')} €\n\nIn quale categoria inserirla?\n1 = Food\n2 = Bevande\n3 = Altre spese\n4 = Lavoro\n\nScrivi 1, 2, 3 o 4:`,
+    '3'
+  );
+
+  if (!category || !['1','2','3','4'].includes(category.trim())) {
+    alert('Importazione annullata.');
+    return;
+  }
+
+  const catMap = { '1': 'food', '2': 'bev', '3': 'other', '4': 'labor' };
+  const catKey = catMap[category.trim()];
+  const catLabel = { food: 'Food', bev: 'Bevande', other: 'Altre', labor: 'Lavoro' }[catKey];
+
+  let data = getDailyData();
+  let entry = data.find(d => d.date === isoDate);
+  const noteAddition = `Fattura ${numero || ''} - ${fornitore} (${importo.toLocaleString('it-IT')} €)`.trim();
+
+  if (entry) {
+    entry[catKey] = (entry[catKey] || 0) + importo;
+    entry.notes = entry.notes ? entry.notes + '\n' + noteAddition : noteAddition;
+    if (numero) entry.link = entry.link ? entry.link + ', ' + numero : numero;
+  } else {
+    entry = {
+      id: Date.now() + Math.random(),
+      date: isoDate,
+      revenue: 0,
+      food: 0,
+      bev: 0,
+      labor: 0,
+      other: 0,
+      link: numero || '',
+      notes: noteAddition
+    };
+    entry[catKey] = importo;
+    data.push(entry);
+  }
+
+  data.sort((a,b) => b.date.localeCompare(a.date));
+  localStorage.setItem('restDaily', JSON.stringify(data));
+  addLog('Importata fattura', isoDate, `${fornitore} - ${importo} € in ${catLabel} (n. ${numero || '—'})`);
+
+  // Estrai righe prodotti per il magazzino
+  const linee = xml.querySelectorAll('DettaglioLinee');
+  const prodotti = [];
+  linee.forEach(linea => {
+    const desc = (linea.querySelector('Descrizione')?.textContent || '').trim();
+    const qta = parseFloat(linea.querySelector('Quantita')?.textContent || '0') || 0;
+    const prezzoUnit = parseFloat(linea.querySelector('PrezzoUnitario')?.textContent || '0') || 0;
+    const prezzoTot = parseFloat(linea.querySelector('PrezzoTotale')?.textContent || '0') || (qta * prezzoUnit);
+    const unita = (linea.querySelector('UnitaMisura')?.textContent || '').trim();
+    if (desc && qta > 0) {
+      prodotti.push({
+        descrizione: desc,
+        quantita: qta,
+        unita,
+        prezzoUnitario: prezzoUnit,
+        prezzoTotale: prezzoTot,
+        fornitore,
+        data: isoDate,
+        numero: numero || '',
+        categoria: catLabel
+      });
+    }
+  });
+
+  if (prodotti.length) {
+    let mag = JSON.parse(localStorage.getItem('restMagazzino') || '[]');
+    mag.push(...prodotti);
+    localStorage.setItem('restMagazzino', JSON.stringify(mag));
+    addLog('Prodotti magazzino', isoDate, `${prodotti.length} righe da ${fornitore}`);
+  }
+
+  // Registra la fattura come già importata
+  existingInvoices.push({
+    key: invoiceKey,
+    fornitore,
+    numero: numero || '',
+    data: isoDate,
+    importo,
+    importedAt: new Date().toISOString()
+  });
+  localStorage.setItem('restInvoices', JSON.stringify(existingInvoices));
+
+  alert(`Fattura inserita nel giorno ${isoDate.split('-').reverse().join('/')} nella categoria ${catLabel}.` + (prodotti.length ? `\n${prodotti.length} prodotti aggiunti al magazzino.` : ''));
+  renderDailyList();
+  updateDailySummary();
+  if (document.getElementById('magazzino').classList.contains('active')) renderMagazzino();
+}
+
+function getMagazzino() {
+  return JSON.parse(localStorage.getItem('restMagazzino') || '[]');
+}
+
+function renderMagazzino() {
+  const month = document.getElementById('magMonth').value;
+  const search = (document.getElementById('magSearch').value || '').toLowerCase();
+  let items = getMagazzino();
+
+  if (month) items = items.filter(p => p.data.startsWith(month));
+  if (search) items = items.filter(p => p.descrizione.toLowerCase().includes(search));
+
+  const el = document.getElementById('magList');
+  const sumEl = document.getElementById('magSummary');
+
+  if (!items.length) {
+    el.innerHTML = '<p style="color:var(--muted)">Nessun prodotto trovato. Importa delle fatture XML nel tab Giornaliero.</p>';
+    sumEl.innerHTML = '';
+    return;
+  }
+
+  // Aggregazione per prodotto
+  const agg = {};
+  items.forEach(p => {
+    const key = p.descrizione.toLowerCase().trim();
+    if (!agg[key]) {
+      agg[key] = {
+        descrizione: p.descrizione,
+        quantita: 0,
+        spesa: 0,
+        fornitori: new Set(),
+        prezzi: []
+      };
+    }
+    agg[key].quantita += p.quantita;
+    agg[key].spesa += p.prezzoTotale || (p.quantita * p.prezzoUnitario);
+    agg[key].fornitori.add(p.fornitore);
+    if (p.prezzoUnitario > 0) agg[key].prezzi.push(p.prezzoUnitario);
+  });
+
+  const rows = Object.values(agg).sort((a,b) => b.spesa - a.spesa);
+
+  let html = '<table><tr><th>Prodotto</th><th>Quantità totale</th><th>Spesa totale</th><th>Prezzo medio unitario</th><th>Fornitori</th></tr>';
+  rows.forEach(r => {
+    const avgPrice = r.prezzi.length ? (r.prezzi.reduce((s,p)=>s+p,0) / r.prezzi.length) : 0;
+    html += `<tr>
+      <td>${r.descrizione}</td>
+      <td>${r.quantita.toLocaleString('it-IT')}</td>
+      <td>${r.spesa.toLocaleString('it-IT',{minimumFractionDigits:2})} €</td>
+      <td>${avgPrice ? avgPrice.toLocaleString('it-IT',{minimumFractionDigits:2}) + ' €' : '—'}</td>
+      <td>${[...r.fornitori].join(', ')}</td>
+    </tr>`;
+  });
+  html += '</table>';
+  el.innerHTML = html;
+
+  const totSpesa = rows.reduce((s,r) => s + r.spesa, 0);
+  sumEl.innerHTML = `<div class="metric"><span>Prodotti diversi</span><span>${rows.length}</span></div>
+                     <div class="metric"><span>Spesa totale filtrata</span><span class="value">${totSpesa.toLocaleString('it-IT',{minimumFractionDigits:2})} €</span></div>`;
+}
+
+function clearMagazzino() {
+  if (confirm('Cancellare tutti i dati del magazzino (prodotti importati dalle fatture)?')) {
+    localStorage.removeItem('restMagazzino');
+    renderMagazzino();
+    addLog('Cancellazione magazzino', '-', 'Dati prodotti eliminati');
+  }
+}
+
+function downloadFile(content, filename, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportBackup() {
+  const backup = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    daily: getDailyData(),
+    changeLog: getChangeLog(),
+    periods: JSON.parse(localStorage.getItem('restHistory3') || '[]')
+  };
+  downloadFile(JSON.stringify(backup, null, 2), 'backup_ristorante.json', 'application/json');
+  alert('Backup scaricato. Conservalo in un posto sicuro.');
+}
+
+updateDashboard();
+loadExampleDish();
+renderChangeLog();
+</script>
 </body>
 </html>
