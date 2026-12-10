@@ -1223,20 +1223,17 @@ function loadFromDaily() {
   const month = document.getElementById('monthSelector').value;
   if (!month) { alert('Seleziona un mese'); return; }
   const all = getDailyData();
-  console.log('All dates:', all.map(d => d.date));
   const data = all.filter(d => {
     if (!d.date) return false;
     let ds = String(d.date);
-    // Force YYYY-MM
-    const m = ds.match(/(\d{4})[-/](\d{1,2})/);
-    if (m) return `${m[1]}-${m[2].padStart(2,'0')}` === month;
-    return false;
+    // Take only the date part, ignore time/timezone
+    const dateOnly = ds.split('T')[0];
+    return dateOnly.substring(0, 7) === month;
   });
   if (!data.length) { 
-    alert('Nessuna registrazione per questo mese.\nDate trovate: ' + all.map(d => JSON.stringify(d.date)).join(', ')); 
+    alert('Nessuna registrazione per questo mese.\nDate trovate: ' + all.map(d => String(d.date).split('T')[0]).join(', ')); 
     return; 
   }
-  alert(`Trovate ${all.length} registrazioni. Date: ${all.map(d => String(d.date)).join(' | ')}\nGiorni del mese: ${data.length}`);
   const totRev = data.reduce((s,d) => s + (d.revenue||0), 0);
   const totPos = data.reduce((s,d) => s + (d.revPos||0), 0);
   const totCash = data.reduce((s,d) => s + (d.revCashFisc||0), 0);
