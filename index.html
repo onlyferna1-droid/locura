@@ -1222,7 +1222,11 @@ function updateDailySummary() {
 function loadFromDaily() {
   const month = document.getElementById('monthSelector').value;
   if (!month) { alert('Seleziona un mese'); return; }
-  const data = getDailyData().filter(d => d.date.startsWith(month));
+  const data = getDailyData().filter(d => {
+    if (!d.date) return false;
+    const dateStr = String(d.date).substring(0, 7);
+    return dateStr === month;
+  });
   if (!data.length) { alert('Nessuna registrazione per questo mese'); return; }
   const totRev = data.reduce((s,d) => s + (d.revenue||0), 0);
   const totPos = data.reduce((s,d) => s + (d.revPos||0), 0);
