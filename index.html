@@ -1224,20 +1224,25 @@ function loadFromDaily() {
   if (!month) { alert('Seleziona un mese'); return; }
   const data = getDailyData().filter(d => {
     if (!d.date) return false;
-    const dateStr = String(d.date).substring(0, 7);
-    return dateStr === month;
+    let dateStr = String(d.date);
+    // Normalize possible formats
+    if (dateStr.includes('T')) dateStr = dateStr.split('T')[0];
+    if (dateStr.includes('/')) {
+      const p = dateStr.split('/');
+      if (p.length === 3) dateStr = `${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}`;
+    }
+    return dateStr.substring(0, 7) === month;
   });
   if (!data.length) { alert('Nessuna registrazione per questo mese'); return; }
   const totRev = data.reduce((s,d) => s + (d.revenue||0), 0);
   const totPos = data.reduce((s,d) => s + (d.revPos||0), 0);
   const totCash = data.reduce((s,d) => s + (d.revCashFisc||0), 0);
   const totNon = data.reduce((s,d) => s + (d.revNonFisc||0), 0);
-  const totFood = data.reduce((s,d) => s + d.food, 0);
-  const totBev = data.reduce((s,d) => s + d.bev, 0);
+  const totFood = data.reduce((s,d) => s + (d.food||0), 0);
+  const totBev = data.reduce((s,d) => s + (d.bev||0), 0);
   const totLabor = data.reduce((s,d) => s + (d.labor||0), 0);
-  const totOther = data.reduce((s,d) => s + d.other, 0);
+  const totOther = data.reduce((s,d) => s + (d.other||0), 0);
   document.getElementById('revenue').value = Math.round(totRev);
-  // Store breakdown for dashboard display / base calc
   document.getElementById('revenue').dataset.pos = Math.round(totPos);
   document.getElementById('revenue').dataset.cash = Math.round(totCash);
   document.getElementById('revenue').dataset.non = Math.round(totNon);
@@ -1245,7 +1250,6 @@ function loadFromDaily() {
   document.getElementById('bevCost').value = Math.round(totBev);
   document.getElementById('laborCost').value = Math.round(totLabor);
   document.getElementById('otherVar').value = Math.round(totOther);
-  // Il Labor resta manuale (di solito è mensile)
   const [y, m] = month.split('-');
   const monthNames = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
   document.getElementById('periodName').value = `${monthNames[+m-1]} ${y}`;
