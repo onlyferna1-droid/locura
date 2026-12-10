@@ -219,7 +219,7 @@
       <div class="row">
         <div>
           <label>Mese di riferimento</label>
-          <input type="month" id="monthSelector" value="2026-11">
+          <input type="month" id="monthSelector">
         </div>
         <div style="display:flex; align-items:flex-end;">
           <button onclick="loadFromDaily()" style="width:100%;">Carica da Giornaliero</button>
@@ -266,27 +266,27 @@
       <div class="fixed-grid">
         <div>
           <label>Affitto (€)</label>
-          <input type="number" id="rent" value="2500">
+          <input type="number" id="rent" value="">
         </div>
         <div>
           <label>Bollette (luce/gas/acqua) (€)</label>
-          <input type="number" id="utilities" value="850">
+          <input type="number" id="utilities" value="">
         </div>
         <div>
           <label>Commercialista (€)</label>
-          <input type="number" id="accountant" value="350">
+          <input type="number" id="accountant" value="">
         </div>
         <div>
           <label>Assicurazioni (€)</label>
-          <input type="number" id="insurance" value="180">
+          <input type="number" id="insurance" value="">
         </div>
         <div>
           <label>Canoni software / POS (€)</label>
-          <input type="number" id="software" value="120">
+          <input type="number" id="software" value="">
         </div>
         <div>
           <label>Altri fissi (€) — tasse stimate, pulizie, ecc.</label>
-          <input type="number" id="otherFixed" value="400">
+          <input type="number" id="otherFixed" value="">
         </div>
       </div>
       <div id="fixedResults" style="margin-top:14px;"></div>
@@ -1222,18 +1222,20 @@ function updateDailySummary() {
 function loadFromDaily() {
   const month = document.getElementById('monthSelector').value;
   if (!month) { alert('Seleziona un mese'); return; }
-  const data = getDailyData().filter(d => {
+  const all = getDailyData();
+  console.log('All dates:', all.map(d => d.date));
+  const data = all.filter(d => {
     if (!d.date) return false;
-    let dateStr = String(d.date);
-    // Normalize possible formats
-    if (dateStr.includes('T')) dateStr = dateStr.split('T')[0];
-    if (dateStr.includes('/')) {
-      const p = dateStr.split('/');
-      if (p.length === 3) dateStr = `${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}`;
-    }
-    return dateStr.substring(0, 7) === month;
+    let ds = String(d.date);
+    // Force YYYY-MM
+    const m = ds.match(/(\d{4})[-/](\d{1,2})/);
+    if (m) return `${m[1]}-${m[2].padStart(2,'0')}` === month;
+    return false;
   });
-  if (!data.length) { alert('Nessuna registrazione per questo mese'); return; }
+  if (!data.length) { 
+    alert('Nessuna registrazione per questo mese.\nDate trovate: ' + all.map(d => d.date).join(', ')); 
+    return; 
+  }
   const totRev = data.reduce((s,d) => s + (d.revenue||0), 0);
   const totPos = data.reduce((s,d) => s + (d.revPos||0), 0);
   const totCash = data.reduce((s,d) => s + (d.revCashFisc||0), 0);
@@ -1271,6 +1273,8 @@ document.getElementById('monthSelector').addEventListener('change', () => {
 // Imposta data di oggi di default nel form giornaliero
 const today = new Date().toISOString().split('T')[0];
 document.getElementById('dayDate').value = today;
+document.getElementById('monthSelector').value = today.slice(0,7);
+document.getElementById('filterMonth').value = today.slice(0,7);
 document.getElementById('magMonth').value = today.slice(0,7);
 
 function exportDailyCSV() {
