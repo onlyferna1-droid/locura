@@ -517,7 +517,8 @@ async function remoteSaveDaily(entry) {
   try {
     await fetch(remoteUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ action: 'saveDaily', data: entry })
     });
   } catch (err) {
@@ -531,7 +532,8 @@ async function remoteSaveAll(entries) {
   try {
     await fetch(remoteUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ action: 'saveAll', data: entries })
     });
   } catch (err) {
