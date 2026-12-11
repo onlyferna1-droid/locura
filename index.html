@@ -1412,8 +1412,9 @@ function parseAndImportInvoice(xmlText, filename) {
   const existingInvoices = JSON.parse(localStorage.getItem('restInvoices') || '[]');
   const invoiceKey = `${numero || 'senza-numero'}|${fornitore}|${isoDate}`;
   if (existingInvoices.some(inv => inv.key === invoiceKey)) {
-    alert(`Questa fattura risulta già importata:\n\nFornitore: ${fornitore}\nNumero: ${numero || '—'}\nData: ${isoDate.split('-').reverse().join('/')}\n\nImportazione annullata per evitare duplicati.`);
-    return;
+    if (!confirm(`Questa fattura risulta già importata:\n\nFornitore: ${fornitore}\nNumero: ${numero || '—'}\nData: ${isoDate.split('-').reverse().join('/')}\n\nVuoi importarla comunque?`)) {
+      return;
+    }
   }
 
   const today = new Date().toISOString().split('T')[0];
@@ -1441,7 +1442,12 @@ function parseAndImportInvoice(xmlText, filename) {
   const noteAddition = `Fattura ${numero || ''} - ${fornitore} (${importo.toLocaleString('it-IT')} €)`.trim();
 
   if (entry) {
-    entry[catKey] = (entry[catKey] || 0) + importo;
+    // Se è una reimportazione e il valore attuale è 0, sostituisci; altrimenti somma
+    if ((entry[catKey] || 0) === 0) {
+      entry[catKey] = importo;
+    } else {
+      entry[catKey] = (entry[catKey] || 0) + importo;
+    }
     entry.notes = entry.notes ? entry.notes + '\n' + noteAddition : noteAddition;
     if (numero) entry.link = entry.link ? entry.link + ', ' + numero : numero;
   } else {
