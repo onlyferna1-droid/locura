@@ -1093,7 +1093,7 @@ function renderDailyList() {
   }
   let html = '<table><tr><th>Data</th><th>POS/Fisc</th><th>Cont. scontr.</th><th>Non scontr.</th><th>Totale</th><th>Food</th><th>Bevande</th><th>Lavoro</th><th>Altre</th><th>Link</th><th>Note</th><th></th></tr>';
   data.forEach(d => {
-    const linkHtml = d.link ? `<a href="${d.link.startsWith('http') ? d.link : '#'}" target="_blank" style="color:#93c5fd;">${d.link.length > 30 ? d.link.slice(0,30)+'…' : d.link}</a>` : '—';
+    const linkHtml = d.link ? `<a href="${String(d.link).startsWith('http') ? d.link : '#'}" target="_blank" style="color:#93c5fd;">${String(d.link).length > 30 ? String(d.link).slice(0,30)+'…' : d.link}</a>` : '—';
     const pos = d.revPos || 0;
     const cash = d.revCashFisc || 0;
     const non = d.revNonFisc || 0;
