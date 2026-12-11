@@ -1286,7 +1286,19 @@ function loadDayIfExists() {
   const date = document.getElementById('dayDate').value;
   if (!date) return;
   const data = getDailyData();
-  const d = data.find(x => x.date === date);
+  const d = data.find(x => {
+    if (!x.date) return false;
+    let ds = String(x.date);
+    // Normalize timezone-shifted dates
+    if (ds.includes('T23:00:00')) {
+      const dt = new Date(ds);
+      dt.setDate(dt.getDate() + 1);
+      ds = dt.toISOString().split('T')[0];
+    } else {
+      ds = ds.split('T')[0];
+    }
+    return ds === date;
+  });
   if (d) {
     document.getElementById('dayRevPos').value = d.revPos || 0;
     document.getElementById('dayRevCashFisc').value = d.revCashFisc || 0;
