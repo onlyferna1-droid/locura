@@ -912,6 +912,12 @@ function saveRemoteUrl() {
 
 async function syncFromRemote() {
   if (!remoteUrl) { alert('Imposta prima l’URL della Web App'); return; }
+  // Prima invia i dati locali al server (così non si perdono le fatture)
+  const localData = getDailyData();
+  if (localData.length && remoteMode) {
+    await remoteSaveAll(localData);
+  }
+  // Poi ricarica dal server
   const data = await loadDailyFromRemote();
   renderDailyList();
   updateDailySummary();
@@ -1456,6 +1462,7 @@ function parseAndImportInvoice(xmlText, filename) {
 
   data.sort((a,b) => b.date.localeCompare(a.date));
   localStorage.setItem('restDaily', JSON.stringify(data));
+  if (remoteMode) remoteSaveAll(data);
   addLog('Importata fattura', isoDate, `${fornitore} - ${importo} € in ${catLabel} (n. ${numero || '—'})`);
 
   // Estrai righe prodotti per il magazzino
