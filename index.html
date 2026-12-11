@@ -1280,6 +1280,40 @@ document.getElementById('dayDate').value = today;
 document.getElementById('monthSelector').value = today.slice(0,7);
 document.getElementById('filterMonth').value = today.slice(0,7);
 document.getElementById('magMonth').value = today.slice(0,7);
+document.getElementById('dayDate').addEventListener('change', loadDayIfExists);
+
+function loadDayIfExists() {
+  const date = document.getElementById('dayDate').value;
+  if (!date) return;
+  const data = getDailyData();
+  const d = data.find(x => x.date === date);
+  if (d) {
+    document.getElementById('dayRevPos').value = d.revPos || 0;
+    document.getElementById('dayRevCashFisc').value = d.revCashFisc || 0;
+    document.getElementById('dayRevNonFisc').value = d.revNonFisc || 0;
+    document.getElementById('dayRevenue').value = d.revenue || 0;
+    document.getElementById('dayFood').value = d.food || 0;
+    document.getElementById('dayBev').value = d.bev || 0;
+    document.getElementById('dayLabor').value = d.labor || 0;
+    document.getElementById('dayOther').value = d.other || 0;
+    document.getElementById('dayLink').value = d.link || '';
+    document.getElementById('dayNotes').value = d.notes || '';
+    editingId = d.id;
+  } else {
+    // Clear form if no data for that day
+    document.getElementById('dayRevPos').value = '';
+    document.getElementById('dayRevCashFisc').value = '';
+    document.getElementById('dayRevNonFisc').value = '';
+    document.getElementById('dayRevenue').value = '';
+    document.getElementById('dayFood').value = '';
+    document.getElementById('dayBev').value = '';
+    document.getElementById('dayLabor').value = '';
+    document.getElementById('dayOther').value = '';
+    document.getElementById('dayLink').value = '';
+    document.getElementById('dayNotes').value = '';
+    editingId = null;
+  }
+}
 
 function exportDailyCSV() {
   const data = getDailyData();
