@@ -228,7 +228,7 @@
       <div class="row">
         <div>
           <label>Incassi totali reali (€)</label>
-          <input type="number" id="revenue" value="28500">
+          <input type="number" id="revenue" value="">
         </div>
         <div>
           <label>Base per i calcoli % e margini</label>
@@ -242,22 +242,22 @@
       <div class="row">
         <div>
           <label>Costo Food (€)</label>
-          <input type="number" id="foodCost" value="10200">
+          <input type="number" id="foodCost" value="">
         </div>
         <div>
           <label>Costo Bevande (€)</label>
-          <input type="number" id="bevCost" value="1800">
+          <input type="number" id="bevCost" value="">
         </div>
       </div>
       <div class="row">
         <div>
           <label>Costo Lavoro totale (€)</label>
-          <input type="number" id="laborCost" value="9800">
+          <input type="number" id="laborCost" value="">
         </div>
         <div></div>
       </div>
       <label>Altri costi variabili (€) — delivery, consumabili, imballaggi...</label>
-      <input type="number" id="otherVar" value="650">
+      <input type="number" id="otherVar" value="">
       <div id="dashResults" style="margin-top:14px;"></div>
     </div>
 
@@ -1281,6 +1281,11 @@ document.getElementById('monthSelector').value = today.slice(0,7);
 document.getElementById('filterMonth').value = today.slice(0,7);
 document.getElementById('magMonth').value = today.slice(0,7);
 document.getElementById('dayDate').addEventListener('change', loadDayIfExists);
+
+// Carica automaticamente i dati del mese corrente all'avvio
+setTimeout(() => {
+  if (typeof loadFromDaily === 'function') loadFromDaily();
+}, 300);
 
 function loadDayIfExists() {
   const date = document.getElementById('dayDate').value;
